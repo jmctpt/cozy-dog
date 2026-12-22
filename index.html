@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="puppy-normal.png" />
+  <title>Cãozinho Cozy — Tamagotchi &amp; Tarefas</title>
+  <style>
+    :root {
+      --bg-cream: #f6efe2;
+      --bg-card: #fffaf0;
+      --bg-card-inner: #fbf4e6;
+      --bg-beige: #ece0c8;
+      --bg-beige-dark: #d9c5a5;
+      --brown-dark: #432f21;
+      --brown-mid: #73533c;
+      --brown-light: #a6856a;
+      --green-pastel: #9fc499;
+      --green-soft: #7aa674;
+      --green-tint: #e6f0e1;
+      --peach: #f2b880;
+      --peach-soft: #fce8d2;
+      --rose: #e58c8a;
+      --rose-soft: #fbe3e2;
+      --sky: #8ecae6;
+      --sky-soft: #e0f0f8;
+      --gold: #e9c46a;
+      --pixel-shadow: 4px 4px 0px rgba(67, 47, 33, 0.18);
+      --pixel-shadow-sm: 2px 2px 0px rgba(67, 47, 33, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Courier New", Courier, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(rgba(166, 133, 106, 0.22) 1px, transparent 1px);
+      background-size: 14px 14px;
+      color: var(--brown-dark);
+      min-height: 100vh;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--bg-card);
+      border: 3px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--green-pastel);
+      border: 2px solid var(--brown-dark);
+      padding: 3px 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.8px;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      background: var(--bg-card-inner);
+      border: 2px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: 2px;
+      image-rendering: pixelated;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      background: var(--bg-card-inner);
+      border: 2px solid var(--brown-dark);
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* Pixel Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--brown-dark);
+      background: var(--bg-card);
+      border: 2px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow-sm);
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-beige);
+    }
+
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--brown-dark);
+    }
+
+    button:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-sound {
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      background: var(--green-tint);
+    }
+
+    .btn-sound.muted {
+      background: var(--bg-beige);
+      color: var(--brown-mid);
+    }
+
+    /* Daily Quote Speech Bubble */
+    .quote-bubble-wrap {
+      position: relative;
+      background: var(--bg-card);
+      border: 3px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quote-bubble-wrap::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      left: 44px;
+      width: 14px;
+      height: 14px;
+      background: var(--bg-card);
+      border-right: 3px solid var(--brown-dark);
+      border-bottom: 3px solid var(--brown-dark);
+      transform: rotate(45deg);
+    }
+
+    .quote-tag {
+      flex-shrink: 0;
+      background: var(--peach-soft);
+      border: 2px solid var(--brown-dark);
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .quote-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--brown-dark);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 3px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Canvas Stage */
+    .stage-frame {
+      position: relative;
+      border: 3px solid var(--brown-dark);
+      background: #e8dcc6;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 2px rgba(67, 47, 33, 0.14);
+    }
+
+    canvas#roomCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 180 / 132;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    .stage-caption {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(255, 250, 240, 0.92);
+      border: 2px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Level & XP */
+    .level-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green-tint);
+      border: 2px solid var(--brown-dark);
+      padding: 8px 10px;
+    }
+
+    .level-badge {
+      background: var(--green-pastel);
+      border: 2px solid var(--brown-dark);
+      box-shadow: var(--pixel-shadow-sm);
+      padding: 3px 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .xp-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .xp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 13px;
+      background: var(--bg-beige);
+      border: 2px solid var(--brown-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .bar-fill.xp { background: var(--green-soft); }
+    .bar-fill.hunger { background: var(--peach); }
+    .bar-fill.happiness { background: var(--rose); }
+    .bar-fill.energy { background: var(--sky); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-card-inner);
+      border: 2px solid var(--brown-dark);
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-action {
+      padding: 9px 6px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-feed { background: var(--peach-soft); }
+    .btn-play { background: var(--rose-soft); }
+    .btn-sleep { background: var(--sky-soft); }
+    .btn-sleep.is-sleeping { background: var(--green-tint); }
+
+    /* To-Do Panel */
+    .todo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px dashed var(--brown-light);
+      padding-bottom: 9px;
+    }
+
+    .todo-header h2 {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .today-counter {
+      background: var(--green-tint);
+      border: 2px solid var(--brown-dark);
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .todo-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border: 2px solid var(--brown-dark);
+      background: #fffdf8;
+      color: var(--brown-dark);
+      outline: none;
+    }
+
+    .todo-input:focus {
+      background: #ffffff;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .btn-add {
+      padding: 8px 14px;
+      background: var(--green-pastel);
+      font-size: 0.88rem;
+    }
+
+    .todo-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-filter {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      background: var(--bg-card-inner);
+    }
+
+    .btn-filter.active {
+      background: var(--brown-dark);
+      color: var(--bg-card);
+    }
+
+    .btn-clear {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      background: var(--rose-soft);
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-card-inner);
+      border: 2px solid var(--brown-dark);
+      padding: 8px 10px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .todo-item:hover {
+      background: #f5ead6;
+    }
+
+    .todo-item.completed {
+      background: var(--green-tint);
+      opacity: 0.85;
+    }
+
+    .todo-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      border: 2px solid var(--brown-dark);
+      background: var(--bg-card);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .todo-check:checked {
+      background: var(--green-soft);
+    }
+
+    .todo-check:checked::after {
+      content: "✓";
+      position: absolute;
+      top: -2px;
+      left: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--bg-card);
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.89rem;
+      word-break: break-word;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--brown-mid);
+    }
+
+    .btn-delete {
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      background: var(--bg-card);
+      color: var(--brown-mid);
+    }
+
+    .btn-delete:hover {
+      background: var(--rose-soft);
+      color: var(--brown-dark);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 14px;
+      color: var(--brown-mid);
+      font-size: 0.85rem;
+      border: 2px dashed var(--bg-beige-dark);
+      background: var(--bg-card-inner);
+    }
+
+    .todo-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--brown-mid);
+      border-top: 2px dashed var(--bg-beige-dark);
+      padding-top: 8px;
+    }
+
+    .xp-pill {
+      background: var(--peach-soft);
+      border: 1.5px solid var(--brown-dark);
+      padding: 1px 6px;
+      font-weight: 700;
+      color: var(--brown-dark);
+    }
+
+    /* Responsive */
+    @media (max-width: 840px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .quote-bubble-wrap::after {
+        left: 28px;
+      }
+      .todo-list {
+        max-height: 260px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      .stats-grid,
+      .actions-row {
+        grid-template-columns: 1fr;
+      }
+      .quote-bubble-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img id="brandAvatar" class="brand-avatar" src="puppy-normal.png" alt="Cãozinho" />
+        <span class="brand-badge">PIXEL COZY</span>
+        <h1>Quarto do Cãozinho</h1>
+      </div>
+      <div class="topbar-right">
+        <span id="clockDisplay" class="clock-pill">--:--</span>
+        <button id="lofiToggleBtn" class="btn-sound" type="button" aria-label="Ligar ou desligar música Lo-Fi">
+          🎵 Lo-Fi: Ligado
+        </button>
+        <button id="soundToggleBtn" class="btn-sound" type="button" aria-label="Ligar ou desligar som">
+          🔊 Som: Ligado
+        </button>
+      </div>
+    </header>
+
+    <!-- Daily Motivational Quote Speech Bubble -->
+    <section class="quote-bubble-wrap" aria-label="Frase motivacional do dia">
+      <span class="quote-tag">Frase do Dia</span>
+      <p id="dailyQuoteText" class="quote-text"></p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-grid">
+      <!-- Left: Tamagotchi Room & Controls -->
+      <section class="panel" aria-label="Mascote virtual">
+        <div class="stage-frame">
+          <canvas id="roomCanvas" width="720" height="528" title="Clica no cãozinho para lhe fazer festas!"></canvas>
+          <div id="moodCaption" class="stage-caption">A ler na poltrona...</div>
+        </div>
+
+        <div class="level-row">
+          <span id="levelBadge" class="level-badge">Nível 1</span>
+          <div class="xp-wrap">
+            <div class="xp-label">
+              <span>Experiência (XP)</span>
+              <span id="xpText">0 / 100 XP</span>
+            </div>
+            <div class="bar-track">
+              <div id="xpBar" class="bar-fill xp" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-head">
+              <span>🦴 Fome</span>
+              <span id="hungerVal">80%</span>
+            </div>
+            <div class="bar-track">
+              <div id="hungerBar" class="bar-fill hunger" style="width: 80%"></div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-head">
+              <span>💛 Felicidade</span>
+              <span id="happinessVal">80%</span>
+            </div>
+            <div class="bar-track">
+              <div id="happinessBar" class="bar-fill happiness" style="width: 80%"></div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-head">
+              <span>⚡ Energia</span>
+              <span id="energyVal">85%</span>
+            </div>
+            <div class="bar-track">
+              <div id="energyBar" class="bar-fill energy" style="width: 85%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="feedBtn" class="btn-action btn-feed" type="button">🦴 Alimentar</button>
+          <button id="playBtn" class="btn-action btn-play" type="button">💛 Brincar</button>
+          <button id="sleepBtn" class="btn-action btn-sleep" type="button">🌙 Dormir</button>
+        </div>
+      </section>
+
+      <!-- Right: To-Do List -->
+      <section class="panel" aria-label="Lista de tarefas">
+        <div class="todo-header">
+          <h2>Lista de Tarefas</h2>
+          <span id="todayCounter" class="today-counter">Tarefas feitas hoje: 0</span>
+        </div>
+
+        <form id="todoForm" class="todo-form">
+          <input
+            id="todoInput"
+            class="todo-input"
+            type="text"
+            maxlength="120"
+            placeholder="Escreve uma nova tarefa..."
+            autocomplete="off"
+          />
+          <button class="btn-add" type="submit">+ Adicionar</button>
+        </form>
+
+        <div class="todo-controls">
+          <div class="filter-group" role="group" aria-label="Filtrar tarefas">
+            <button type="button" class="btn-filter active" data-filter="all">Todas</button>
+            <button type="button" class="btn-filter" data-filter="pending">Pendentes</button>
+            <button type="button" class="btn-filter" data-filter="completed">Concluídas</button>
+          </div>
+          <button id="clearCompletedBtn" class="btn-clear" type="button">Limpar concluídas</button>
+        </div>
+
+        <ul id="todoList" class="todo-list"></ul>
+
+        <div class="todo-footer">
+          <span>Dica: clica no cãozinho para lhe fazer festas!</span>
+          <span class="xp-pill">+20 XP &amp; +15 Felicidade / tarefa</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. FRASES MOTIVACIONAIS (PT-PT, 35 frases)
+      ========================================================= */
+      const QUOTES_PT = [
+        "Um passo de cada vez também te leva onde queres chegar.",
+        "Não precisas de fazer tudo hoje; basta começares pelo que importa.",
+        "Pequenos progressos discretos constroem dias extraordinários.",
+        "Respira fundo: tens tempo para fazer isto com calma e brio.",
+        "O ritmo certo é aquele que consegues manter com serenidade.",
+        "Cada tarefa concluída é um peso a menos na tua mente.",
+        "Hoje é um bom dia para seres gentil contigo próprio.",
+        "A constância vale mais do que a pressa.",
+        "Mesmo nos dias lentos, estás a avançar.",
+        "Cuida do teu espaço e do teu descanso com a mesma atenção que dás ao trabalho.",
+        "Começar é muitas vezes a parte mais difícil; o resto flui.",
+        "Celebra as pequenas vitórias — são elas que sustentam as grandes.",
+        "Não compares o teu capítulo atual com o de mais ninguém.",
+        "Fazer bem o simples já é uma forma de excelência.",
+        "Se algo parece grande demais, parte-o em pedaços pequeninos.",
+        "A clareza aparece quando damos o primeiro passo.",
+        "Mereces pausas verdadeiras, sem culpa nem pressas.",
+        "Um pouco de foco agora liberta a tua tarde mais tarde.",
+        "A tua energia é preciosa; usa-a no que realmente conta.",
+        "Aprender devagar continua a ser aprender.",
+        "O que fazes hoje em silêncio prepara a tranquilidade de amanhã.",
+        "Está tudo bem se hoje o teu melhor for apenas o essencial.",
+        "Confia no processo: cada detalhe somado faz diferença.",
+        "Mantém a curiosidade acesa e os ombros relaxados.",
+        "Uma mente calma resolve melhor do que uma mente apressada.",
+        "Dá valor ao caminho que já percorreste até aqui.",
+        "Organizar uma coisa de cada vez devolve-te o controlo do dia.",
+        "A paciência consigo mesmo é a melhor ferramenta de trabalho.",
+        "Quando terminares o que precisas, aproveita o descanso sem reservas.",
+        "Há beleza nos dias simples e bem vividos.",
+        "Faz uma pausa para beber água e esticar as costas — também faz parte.",
+        "Cada novo dia traz espaço limpo para recomeçar.",
+        "Não subestimes o poder de riscar uma única tarefa da lista.",
+        "A tranquilidade também é uma forma de produtividade.",
+        "Segue ao teu ritmo; o cãozinho aprova a calma."
+      ];
+
+      function getLocalDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function getDailyQuote(date = new Date()) {
+        const localMidnight = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const daysSinceEpoch = Math.floor(localMidnight.getTime() / 86400000);
+        const index = ((daysSinceEpoch % QUOTES_PT.length) + QUOTES_PT.length) % QUOTES_PT.length;
+        return QUOTES_PT[index];
+      }
+
+      /* =========================================================
+         2. WEB AUDIO API (SOM RETRO 8-BIT SUAVE)
+      ========================================================= */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        },
+
+        playTone(freq, duration, type = "triangle", volume = 0.08, delay = 0) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        click() {
+          this.playTone(520, 0.06, "triangle", 0.06);
+        },
+
+        feed() {
+          this.playTone(392, 0.07, "square", 0.04, 0);
+          this.playTone(523.25, 0.09, "square", 0.04, 0.07);
+        },
+
+        playHeart() {
+          this.playTone(587.33, 0.08, "triangle", 0.07, 0);
+          this.playTone(783.99, 0.1, "triangle", 0.07, 0.07);
+        },
+
+        sleep() {
+          this.playTone(440, 0.12, "sine", 0.06, 0);
+          this.playTone(349.23, 0.16, "sine", 0.05, 0.1);
+        },
+
+        wake() {
+          this.playTone(349.23, 0.09, "triangle", 0.06, 0);
+          this.playTone(493.88, 0.12, "triangle", 0.06, 0.08);
+        },
+
+        taskComplete() {
+          this.playTone(523.25, 0.08, "triangle", 0.08, 0);
+          this.playTone(659.25, 0.08, "triangle", 0.08, 0.07);
+          this.playTone(783.99, 0.1, "triangle", 0.08, 0.14);
+          this.playTone(1046.5, 0.18, "triangle", 0.09, 0.21);
+        },
+
+        levelUp() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((n, i) => this.playTone(n, 0.12, "square", 0.045, i * 0.075));
+        }
+      };
+
+      /* =========================================================
+         2B. MÚSICA LO-FI CHILLHOP (WEB AUDIO API PROCEDURAL)
+      ========================================================= */
+      const LofiMusic = {
+        isPlaying: false,
+        enabled: true,
+        timerId: null,
+        masterGain: null,
+        warmFilter: null,
+        noiseBuffer: null,
+        crackleSource: null,
+        nextStepTime: 0,
+        stepIndex: 0,
+        // 72 BPM -> 16th note = 60 / 72 / 4 ≈ 0.2083s
+        stepDuration: 60 / 72 / 4,
+        // Progressão Fmaj7 -> Em7 -> Dm7 -> Cmaj7 (cada acorde dura 16 passos = 1 compasso)
+        chords: [
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [164.81, 196.00, 246.94, 293.66], // Em7
+          [146.83, 174.61, 220.00, 261.63], // Dm7
+          [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ],
+        melodyPool: [523.25, 587.33, 659.25, 783.99, 880.00, 659.25, 587.33, 523.25],
+
+        ensureNodes() {
+          SoundFX.init();
+          const ctx = SoundFX.ctx;
+          if (!ctx) return null;
+
+          if (!this.masterGain) {
+            this.warmFilter = ctx.createBiquadFilter();
+            this.warmFilter.type = "lowpass";
+            this.warmFilter.frequency.setValueAtTime(1450, ctx.currentTime);
+            this.warmFilter.Q.setValueAtTime(0.6, ctx.currentTime);
+
+            this.masterGain = ctx.createGain();
+            this.masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+            this.warmFilter.connect(this.masterGain);
+            this.masterGain.connect(ctx.destination);
+          }
+
+          if (!this.noiseBuffer) {
+            const len = ctx.sampleRate * 2;
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              // Ruído suave com estalinhos esparsos de vinil
+              const r = Math.random() * 2 - 1;
+              data[i] = Math.random() < 0.0018 ? r * 0.9 : r * 0.12;
+            }
+            this.noiseBuffer = buf;
+          }
+          return ctx;
+        },
+
+        startCrackle(ctx) {
+          if (this.crackleSource || !this.noiseBuffer) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(2200, ctx.currentTime);
+          bp.Q.setValueAtTime(0.8, ctx.currentTime);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.025, ctx.currentTime);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.masterGain);
+          src.start();
+          this.crackleSource = src;
+        },
+
+        stopCrackle() {
+          if (this.crackleSource) {
+            try { this.crackleSource.stop(); } catch (_) {}
+            this.crackleSource.disconnect();
+            this.crackleSource = null;
+          }
+        },
+
+        playRhodesChord(ctx, freqs, time, dur) {
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const g = ctx.createGain();
+
+            osc.type = "sine";
+            osc2.type = "triangle";
+            const wobble = (Math.random() - 0.5) * 4;
+            osc.frequency.setValueAtTime(f, time);
+            osc2.frequency.setValueAtTime(f, time);
+            osc.detune.setValueAtTime(wobble, time);
+            osc2.detune.setValueAtTime(wobble + 4, time);
+
+            const vol = idx === 0 ? 0.055 : 0.038;
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(vol, time + 0.08);
+            g.gain.exponentialRampToValueAtTime(vol * 0.55, time + dur * 0.65);
+            g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+            osc.connect(g);
+            osc2.connect(g);
+            g.connect(this.warmFilter);
+
+            osc.start(time);
+            osc2.start(time);
+            osc.stop(time + dur + 0.05);
+            osc2.stop(time + dur + 0.05);
+          });
+        },
+
+        playKick(ctx, time) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(115, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+
+          g.gain.setValueAtTime(0.18, time);
+          g.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+
+          osc.connect(g);
+          g.connect(this.warmFilter);
+          osc.start(time);
+          osc.stop(time + 0.24);
+        },
+
+        playSnare(ctx, time) {
+          if (!this.noiseBuffer) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = "bandpass";
+          hp.frequency.setValueAtTime(1200, time);
+          hp.Q.setValueAtTime(0.9, time);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.09, time);
+          g.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.warmFilter);
+          src.start(time);
+          src.stop(time + 0.14);
+        },
+
+        playHat(ctx, time, accent = false) {
+          if (!this.noiseBuffer) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(4500, time);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(accent ? 0.032 : 0.018, time);
+          g.gain.exponentialRampToValueAtTime(0.0005, time + 0.045);
+
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.warmFilter);
+          src.start(time);
+          src.stop(time + 0.06);
+        },
+
+        playMelodyNote(ctx, freq, time) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, time);
+
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(0.042, time + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0005, time + 0.65);
+
+          osc.connect(g);
+          g.connect(this.warmFilter);
+          osc.start(time);
+          osc.stop(time + 0.7);
+        },
+
+        scheduleStep(ctx, step, time) {
+          const barStep = step % 16;
+          const chordIdx = Math.floor(step / 16) % this.chords.length;
+
+          // Swing subtil nas semicolcheias ímpares
+          const swing = (step % 2 === 1) ? 0.018 : 0;
+          const t = time + swing;
+
+          if (barStep === 0) {
+            this.playRhodesChord(ctx, this.chords[chordIdx], t, this.stepDuration * 15.5);
+          }
+
+          // Padrão Lo-Fi suave: bombo no 0, 7, 10; tarola no 4, 12
+          if (barStep === 0 || barStep === 7 || barStep === 10) {
+            this.playKick(ctx, t);
+          }
+          if (barStep === 4 || barStep === 12) {
+            this.playSnare(ctx, t);
+          }
+          if (barStep % 2 === 0) {
+            this.playHat(ctx, t, barStep % 4 === 0);
+          }
+
+          // Notas suaves de melodia esparsas
+          if ((barStep === 2 || barStep === 6 || barStep === 11 || barStep === 14) && Math.random() < 0.55) {
+            const note = this.melodyPool[Math.floor(Math.random() * this.melodyPool.length)];
+            this.playMelodyNote(ctx, note, t);
+          }
+        },
+
+        start() {
+          if (this.isPlaying) return;
+          const ctx = this.ensureNodes();
+          if (!ctx) return;
+
+          this.isPlaying = true;
+          this.nextStepTime = ctx.currentTime + 0.08;
+          this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
+          this.masterGain.gain.setTargetAtTime(0.7, ctx.currentTime, 0.25);
+          this.startCrackle(ctx);
+
+          this.timerId = setInterval(() => {
+            if (!this.isPlaying || !SoundFX.ctx) return;
+            const c = SoundFX.ctx;
+            while (this.nextStepTime < c.currentTime + 0.25) {
+              this.scheduleStep(c, this.stepIndex, this.nextStepTime);
+              this.nextStepTime += this.stepDuration;
+              this.stepIndex = (this.stepIndex + 1) % (this.chords.length * 16);
+            }
+          }, 90);
+        },
+
+        stop() {
+          if (!this.isPlaying) return;
+          this.isPlaying = false;
+          if (this.timerId) {
+            clearInterval(this.timerId);
+            this.timerId = null;
+          }
+          if (this.masterGain && SoundFX.ctx) {
+            this.masterGain.gain.cancelScheduledValues(SoundFX.ctx.currentTime);
+            this.masterGain.gain.setTargetAtTime(0.0001, SoundFX.ctx.currentTime, 0.12);
+          }
+          this.stopCrackle();
+        },
+
+        sync() {
+          if (this.enabled && !SoundFX.muted) {
+            this.start();
+          } else {
+            this.stop();
+          }
+        }
+      };
+
+      /* =========================================================
+         3. ESTADO & PERSISTÊNCIA (localStorage)
+      ========================================================= */
+      const STORAGE_KEY = "caozinho_cozy_tamagotchi_v1";
+
+      const defaultState = () => ({
+        pet: {
+          hunger: 82,
+          happiness: 80,
+          energy: 88,
+          level: 1,
+          xp: 0,
+          isSleeping: false
+        },
+        tasks: [
+          { id: "sample-1", text: "Beber um copo de água", completed: false, rewarded: false },
+          { id: "sample-2", text: "Organizar a secretária por 5 minutos", completed: false, rewarded: false }
+        ],
+        tasksCompletedToday: 0,
+        lastVisitDate: getLocalDateKey(),
+        lastTickAt: Date.now(),
+        muted: false,
+        lofiEnabled: true
+      });
+
+      let state = loadState();
+      let currentFilter = "all";
+
+      function xpForNextLevel(level) {
+        return 100 + (level - 1) * 25;
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+
+          const merged = {
+            pet: {
+              hunger: clamp(Number(parsed.pet?.hunger ?? base.pet.hunger), 0, 100),
+              happiness: clamp(Number(parsed.pet?.happiness ?? base.pet.happiness), 0, 100),
+              energy: clamp(Number(parsed.pet?.energy ?? base.pet.energy), 0, 100),
+              level: Math.max(1, Math.floor(Number(parsed.pet?.level ?? 1))),
+              xp: Math.max(0, Math.floor(Number(parsed.pet?.xp ?? 0))),
+              isSleeping: Boolean(parsed.pet?.isSleeping)
+            },
+            tasks: Array.isArray(parsed.tasks)
+              ? parsed.tasks.map((t) => ({
+                  id: String(t.id || Math.random().toString(36).slice(2)),
+                  text: String(t.text || "").slice(0, 120),
+                  completed: Boolean(t.completed),
+                  rewarded: Boolean(t.rewarded)
+                }))
+              : base.tasks,
+            tasksCompletedToday: Math.max(0, Math.floor(Number(parsed.tasksCompletedToday ?? 0))),
+            lastVisitDate: typeof parsed.lastVisitDate === "string" ? parsed.lastVisitDate : getLocalDateKey(),
+            lastTickAt: Number(parsed.lastTickAt || Date.now()),
+            muted: Boolean(parsed.muted),
+            lofiEnabled: parsed.lofiEnabled === undefined ? true : Boolean(parsed.lofiEnabled)
+          };
+
+          const today = getLocalDateKey();
+          if (merged.lastVisitDate !== today) {
+            merged.tasksCompletedToday = 0;
+            merged.lastVisitDate = today;
+          }
+
+          const elapsedSec = clamp((Date.now() - merged.lastTickAt) / 1000, 0, 43200);
+          const elapsedMin = elapsedSec / 60;
+          if (merged.pet.isSleeping) {
+            merged.pet.energy = clamp(merged.pet.energy + elapsedMin * 0.8, 0, 100);
+            merged.pet.hunger = clamp(merged.pet.hunger - elapsedMin * 0.12, 0, 100);
+          } else {
+            merged.pet.hunger = clamp(merged.pet.hunger - elapsedMin * 0.18, 0, 100);
+            merged.pet.happiness = clamp(merged.pet.happiness - elapsedMin * 0.14, 0, 100);
+            merged.pet.energy = clamp(merged.pet.energy - elapsedMin * 0.12, 0, 100);
+          }
+          merged.lastTickAt = Date.now();
+
+          return merged;
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        state.lastTickAt = Date.now();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignorar se localStorage estiver indisponível
+        }
+      }
+
+      /* =========================================================
+         4. ELEMENTOS DO DOM & UI
+      ========================================================= */
+      const clockDisplay = document.getElementById("clockDisplay");
+      const lofiToggleBtn = document.getElementById("lofiToggleBtn");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const dailyQuoteText = document.getElementById("dailyQuoteText");
+      const moodCaption = document.getElementById("moodCaption");
+      const brandAvatar = document.getElementById("brandAvatar");
+
+      const levelBadge = document.getElementById("levelBadge");
+      const xpText = document.getElementById("xpText");
+      const xpBar = document.getElementById("xpBar");
+
+      const hungerVal = document.getElementById("hungerVal");
+      const hungerBar = document.getElementById("hungerBar");
+      const happinessVal = document.getElementById("happinessVal");
+      const happinessBar = document.getElementById("happinessBar");
+      const energyVal = document.getElementById("energyVal");
+      const energyBar = document.getElementById("energyBar");
+
+      const feedBtn = document.getElementById("feedBtn");
+      const playBtn = document.getElementById("playBtn");
+      const sleepBtn = document.getElementById("sleepBtn");
+
+      const todayCounter = document.getElementById("todayCounter");
+      const todoForm = document.getElementById("todoForm");
+      const todoInput = document.getElementById("todoInput");
+      const todoList = document.getElementById("todoList");
+      const filterBtns = document.querySelectorAll(".btn-filter");
+      const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+
+      function updateSoundUI() {
+        SoundFX.muted = state.muted;
+        LofiMusic.enabled = state.lofiEnabled;
+
+        if (state.muted) {
+          soundToggleBtn.textContent = "🔇 Som: Desligado";
+          soundToggleBtn.classList.add("muted");
+        } else {
+          soundToggleBtn.textContent = "🔊 Som: Ligado";
+          soundToggleBtn.classList.remove("muted");
+        }
+
+        if (state.lofiEnabled && !state.muted) {
+          lofiToggleBtn.textContent = "🎵 Lo-Fi: Ligado";
+          lofiToggleBtn.classList.remove("muted");
+        } else {
+          lofiToggleBtn.textContent = "🎵 Lo-Fi: Desligado";
+          lofiToggleBtn.classList.add("muted");
+        }
+      }
+
+      function updateClockAndQuote() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        clockDisplay.textContent = `${hh}:${mm}`;
+
+        const today = getLocalDateKey(now);
+        if (state.lastVisitDate !== today) {
+          state.lastVisitDate = today;
+          state.tasksCompletedToday = 0;
+          saveState();
+          renderTasks();
+        }
+        dailyQuoteText.textContent = `“${getDailyQuote(now)}”`;
+      }
+
+      function updateStatsUI() {
+        const { hunger, happiness, energy, level, xp, isSleeping } = state.pet;
+        const needed = xpForNextLevel(level);
+
+        levelBadge.textContent = `Nível ${level}`;
+        xpText.textContent = `${xp} / ${needed} XP`;
+        xpBar.style.width = `${clamp((xp / needed) * 100, 0, 100)}%`;
+
+        const h = Math.round(hunger);
+        const ha = Math.round(happiness);
+        const e = Math.round(energy);
+
+        hungerVal.textContent = `${h}%`;
+        hungerBar.style.width = `${h}%`;
+
+        happinessVal.textContent = `${ha}%`;
+        happinessBar.style.width = `${ha}%`;
+
+        energyVal.textContent = `${e}%`;
+        energyBar.style.width = `${e}%`;
+
+        if (isSleeping) {
+          sleepBtn.textContent = "☀️ Acordar";
+          sleepBtn.classList.add("is-sleeping");
+          feedBtn.disabled = true;
+          playBtn.disabled = true;
+        } else {
+          sleepBtn.textContent = "🌙 Dormir";
+          sleepBtn.classList.remove("is-sleeping");
+          feedBtn.disabled = false;
+          playBtn.disabled = false;
+        }
+
+        if (petAnim.mode === "eat") {
+          moodCaption.textContent = "Nham nham! Que biscoito bom!";
+          if (brandAvatar) brandAvatar.src = "puppy-normal.png";
+        } else if (petAnim.mode === "play") {
+          moodCaption.textContent = "A apanhar corações!";
+          if (brandAvatar) brandAvatar.src = "puppy-happy.png";
+        } else if (petAnim.mode === "pet") {
+          moodCaption.textContent = "Que festinhas boas!";
+          if (brandAvatar) brandAvatar.src = "puppy-happy.png";
+        } else if (petAnim.mode === "celebrate") {
+          moodCaption.textContent = "Iupi! Tarefa concluída!";
+          if (brandAvatar) brandAvatar.src = "puppy-happy.png";
+        } else if (isSleeping) {
+          moodCaption.textContent = "A dormir quentinho... Zzz";
+          if (brandAvatar) brandAvatar.src = "puppy-sleep.png";
+        } else if (hunger < 25) {
+          moodCaption.textContent = "Com fominha...";
+          if (brandAvatar) brandAvatar.src = "puppy-normal.png";
+        } else if (energy < 20) {
+          moodCaption.textContent = "Com soninho...";
+          if (brandAvatar) brandAvatar.src = "puppy-normal.png";
+        } else if (happiness > 75) {
+          moodCaption.textContent = "A ler feliz junto à lareira";
+          if (brandAvatar) brandAvatar.src = "puppy-read.png";
+        } else {
+          moodCaption.textContent = "A ler na poltrona...";
+          if (brandAvatar) brandAvatar.src = "puppy-read.png";
+        }
+      }
+
+      function grantXP(amount) {
+        state.pet.xp += amount;
+        let leveledUp = false;
+        while (state.pet.xp >= xpForNextLevel(state.pet.level)) {
+          state.pet.xp -= xpForNextLevel(state.pet.level);
+          state.pet.level += 1;
+          leveledUp = true;
+        }
+        if (leveledUp) {
+          SoundFX.levelUp();
+          spawnConfetti(30);
+          spawnHearts(6);
+        }
+      }
+
+      /* =========================================================
+         5. LÓGICA DA TO-DO LIST
+      ========================================================= */
+      function renderTasks() {
+        todayCounter.textContent = `Tarefas feitas hoje: ${state.tasksCompletedToday}`;
+
+        const filtered = state.tasks.filter((t) => {
+          if (currentFilter === "pending") return !t.completed;
+          if (currentFilter === "completed") return t.completed;
+          return true;
+        });
+
+        todoList.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          empty.textContent =
+            currentFilter === "completed"
+              ? "Ainda não concluíste nenhuma tarefa."
+              : "Sem tarefas por aqui. Adiciona uma acima!";
+          todoList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((task) => {
+          const li = document.createElement("li");
+          li.className = `todo-item${task.completed ? " completed" : ""}`;
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "todo-check";
+          checkbox.checked = task.completed;
+          checkbox.setAttribute("aria-label", `Marcar "${task.text}" como concluída`);
+          checkbox.addEventListener("change", () => toggleTask(task.id));
+
+          const span = document.createElement("span");
+          span.className = "todo-text";
+          span.textContent = task.text;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "✕";
+          delBtn.title = "Apagar tarefa";
+          delBtn.addEventListener("click", () => deleteTask(task.id));
+
+          li.appendChild(checkbox);
+          li.appendChild(span);
+          li.appendChild(delBtn);
+          todoList.appendChild(li);
+        });
+      }
+
+      function addTask(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        SoundFX.click();
+        state.tasks.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text: clean.slice(0, 120),
+          completed: false,
+          rewarded: false
+        });
+        saveState();
+        renderTasks();
+      }
+
+      function toggleTask(id) {
+        const task = state.tasks.find((t) => t.id === id);
+        if (!task) return;
+
+        task.completed = !task.completed;
+
+        if (task.completed && !task.rewarded) {
+          task.rewarded = true;
+          state.tasksCompletedToday += 1;
+          state.pet.happiness = clamp(state.pet.happiness + 15, 0, 100);
+          grantXP(20);
+          SoundFX.taskComplete();
+          triggerCelebration();
+        } else {
+          SoundFX.click();
+        }
+
+        saveState();
+        updateStatsUI();
+        renderTasks();
+      }
+
+      function deleteTask(id) {
+        SoundFX.click();
+        state.tasks = state.tasks.filter((t) => t.id !== id);
+        saveState();
+        renderTasks();
+      }
+
+      todoForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addTask(todoInput.value);
+        todoInput.value = "";
+      });
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SoundFX.click();
+          currentFilter = btn.dataset.filter;
+          filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          renderTasks();
+        });
+      });
+
+      clearCompletedBtn.addEventListener("click", () => {
+        const hasCompleted = state.tasks.some((t) => t.completed);
+        if (!hasCompleted) return;
+        SoundFX.click();
+        state.tasks = state.tasks.filter((t) => !t.completed);
+        saveState();
+        renderTasks();
+      });
+
+      soundToggleBtn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        updateSoundUI();
+        LofiMusic.sync();
+        if (!state.muted) SoundFX.click();
+        saveState();
+      });
+
+      lofiToggleBtn.addEventListener("click", () => {
+        state.lofiEnabled = !state.lofiEnabled;
+        if (state.lofiEnabled && state.muted) {
+          state.muted = false;
+        }
+        updateSoundUI();
+        LofiMusic.sync();
+        if (!state.muted) SoundFX.click();
+        saveState();
+      });
+
+      // Inicia a música Lo-Fi suavemente na primeira interação (política de autoplay dos navegadores)
+      const unlockLofiOnFirstGesture = () => {
+        if (state.lofiEnabled && !state.muted) {
+          LofiMusic.start();
+        }
+        window.removeEventListener("pointerdown", unlockLofiOnFirstGesture);
+        window.removeEventListener("keydown", unlockLofiOnFirstGesture);
+      };
+      window.addEventListener("pointerdown", unlockLofiOnFirstGesture, { once: true });
+      window.addEventListener("keydown", unlockLofiOnFirstGesture, { once: true });
+
+      /* =========================================================
+         6. INTERAÇÕES DO TAMAGOTCHI
+      ========================================================= */
+      feedBtn.addEventListener("click", () => {
+        if (state.pet.isSleeping) return;
+        SoundFX.feed();
+        state.pet.hunger = clamp(state.pet.hunger + 22, 0, 100);
+        state.pet.happiness = clamp(state.pet.happiness + 5, 0, 100);
+        grantXP(5);
+        petAnim.mode = "eat";
+        petAnim.modeTimer = 2.6;
+        spawnCrumbs();
+        saveState();
+        updateStatsUI();
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (state.pet.isSleeping) return;
+        SoundFX.playHeart();
+        state.pet.happiness = clamp(state.pet.happiness + 14, 0, 100);
+        state.pet.energy = clamp(state.pet.energy - 8, 0, 100);
+        grantXP(8);
+        petAnim.mode = "play";
+        petAnim.modeTimer = 3.2;
+        petAnim.jumpVel = -2.2;
+        spawnCatchableHearts(5);
+        saveState();
+        updateStatsUI();
+      });
+
+      sleepBtn.addEventListener("click", () => {
+        state.pet.isSleeping = !state.pet.isSleeping;
+        if (state.pet.isSleeping) {
+          SoundFX.sleep();
+          petAnim.mode = "sleep";
+        } else {
+          SoundFX.wake();
+          petAnim.mode = "idle";
+          petAnim.modeTimer = 0;
+        }
+        saveState();
+        updateStatsUI();
+      });
+
+      /* =========================================================
+         7. MOTOR PIXEL ART (HTML5 CANVAS 180x132)
+      ========================================================= */
+      const canvas = document.getElementById("roomCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 180;
+      const H = 132;
+      const SCALE = 4;
+
+      const PUPPY_IMAGES = {};
+      [
+        ["normal", "puppy-normal.png"],
+        ["read", "puppy-read.png"],
+        ["happy", "puppy-happy.png"],
+        ["sleep", "puppy-sleep.png"]
+      ].forEach(([key, src]) => {
+        const img = new Image();
+        img.src = src;
+        PUPPY_IMAGES[key] = img;
+      });
+
+      const petAnim = {
+        x: 82,
+        y: 84,
+        blinkTimer: 2.5,
+        isBlinking: false,
+        breathPhase: 0,
+        jumpY: 0,
+        jumpVel: 0,
+        mode: state.pet.isSleeping ? "sleep" : "idle",
+        modeTimer: 0,
+        zzzTimer: 0,
+        emberTimer: 0
+      };
+
+      const particles = [];
+
+      function spawnHearts(count = 4, originX = petAnim.x, originY = petAnim.y - 16) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            type: "heart",
+            x: originX + (Math.random() * 20 - 10),
+            y: originY + (Math.random() * 6 - 3),
+            vx: (Math.random() - 0.5) * 14,
+            vy: -16 - Math.random() * 14,
+            life: 1.3 + Math.random() * 0.6
+          });
+        }
+      }
+
+      function spawnCatchableHearts(count = 5) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            type: "heart",
+            x: 56 + Math.random() * 52,
+            y: 44 + Math.random() * 18,
+            vx: (Math.random() - 0.5) * 10,
+            vy: 14 + Math.random() * 10,
+            life: 1.8 + Math.random() * 0.8
+          });
+        }
+      }
+
+      function spawnConfetti(count = 22) {
+        const colors = ["#e58c8a", "#f2b880", "#9fc499", "#8ecae6", "#e9c46a"];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            type: "confetti",
+            x: petAnim.x + (Math.random() * 28 - 14),
+            y: petAnim.y - 18,
+            vx: (Math.random() - 0.5) * 56,
+            vy: -34 - Math.random() * 28,
+            color: colors[i % colors.length],
+            life: 1.6 + Math.random() * 0.6
+          });
+        }
+      }
+
+      function spawnCrumbs() {
+        const colors = ["#e09f5a", "#f4c07a", "#c97b3e"];
+        for (let i = 0; i < 8; i++) {
+          particles.push({
+            type: "confetti",
+            x: petAnim.x + 2,
+            y: petAnim.y - 2,
+            vx: (Math.random() - 0.5) * 22,
+            vy: -14 - Math.random() * 12,
+            color: colors[i % colors.length],
+            life: 0.7 + Math.random() * 0.3
+          });
+        }
+      }
+
+      function triggerCelebration() {
+        if (state.pet.isSleeping) {
+          state.pet.isSleeping = false;
+        }
+        petAnim.mode = "celebrate";
+        petAnim.modeTimer = 2.6;
+        petAnim.jumpVel = -2.4;
+        spawnConfetti(24);
+        spawnHearts(5);
+      }
+
+      canvas.addEventListener("click", () => {
+        if (state.pet.isSleeping) return;
+        SoundFX.playHeart();
+        state.pet.happiness = clamp(state.pet.happiness + 3, 0, 100);
+        petAnim.mode = "pet";
+        petAnim.modeTimer = 1.6;
+        petAnim.jumpVel = -1.6;
+        spawnHearts(2);
+        saveState();
+        updateStatsUI();
+      });
+
+      function px(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      function getTimePeriod() {
+        const hour = new Date().getHours();
+        if (hour >= 6 && hour < 13) return "morning";
+        if (hour >= 13 && hour < 19) return "afternoon";
+        return "night";
+      }
+
+      /* =========================================================
+         SPRITES DO CÃOZINHO (FIÉIS À IMAGEM ENVIADA)
+         K = contorno/olhos/focinho (#1c1a19)
+         W = pelo branco (#ffffff)
+         G = sombra suave (#d8d6d2)
+         S = sombra média (#c4c1bc)
+         P = bochecha rosada (#f29b9b)
+      ========================================================= */
+      const PUPPY_PALETTE = {
+        K: "#1c1a19",
+        W: "#ffffff",
+        G: "#d8d6d2",
+        S: "#c4c1bc",
+        P: "#f29b9b"
+      };
+
+      // Exatamente o cachorrinho sentado da imagem (23x20)
+      const PUPPY_BASE = [
+        "......KKKKKKKKK........",
+        "....KKWWWWWWWWWKK......",
+        "...KWWWWWWWWWWWWWK.....",
+        "..KWWWWWWWWWWWWWWWK....",
+        ".KWWWWWWWWWWWWWWWWWK...",
+        ".KWWWGWWWWWWWWWGWWWK...",
+        "KWWWWGWWWWWWWWWGWWWWK..",
+        "KWWWWGWWKKKWWKKKWWWWK..",
+        "KWWWWGWWKKWWWKWWWWWWK..",
+        "KWWWWGWWKKKWWKKKWWWWK..",
+        "KWWWWKWWWKKKKKKGWWWWK..",
+        ".KKKKKGGGGK.KGGKKKKK...",
+        "....KWWWWWWWWWWWK......",
+        "....KWWWWWWWWWWWWKK....",
+        "....KWWWWWWWWWWWWWWK...",
+        "....KWWGWWWGWWWWWWWWK..",
+        "....KWWKWWWKWWWGWWWWKK.",
+        "....KWWKWWWKWWWKWWWWGWK",
+        "...KWWWWWWWWWWKWGWWWGWK",
+        "...KKKKKKKKKKKKKKKKKKK."
+      ];
+
+      function drawSprite(matrix, ox, oy, overrideFn) {
+        for (let r = 0; r < matrix.length; r++) {
+          const row = matrix[r];
+          for (let c = 0; c < row.length; c++) {
+            let ch = row[c];
+            if (overrideFn) ch = overrideFn(r, c, ch);
+            if (!ch || ch === ".") continue;
+            px(ox + c, oy + r, 1, 1, PUPPY_PALETTE[ch]);
+          }
+        }
+      }
+
+      function drawRoom(timeSec) {
+        const period = getTimePeriod();
+
+        // Parede creme com riscas subtis
+        px(0, 0, W, 92, "#f5ecd7");
+        for (let x = 0; x < W; x += 9) {
+          px(x, 0, 2, 92, "#efe2c6");
+        }
+
+        // Lambrim / rodapé de madeira
+        px(0, 74, W, 2, "#d2ae87");
+        px(0, 76, W, 14, "#e6d3b3");
+        px(0, 88, W, 4, "#b8926a");
+        px(0, 88, W, 1, "#d2ae87");
+
+        // Chão de madeira quente
+        px(0, 92, W, 40, "#dec29b");
+        for (let y = 92; y < H; y += 10) {
+          px(0, y, W, 1, "#c9a87c");
+        }
+        for (let y = 92; y < H; y += 20) {
+          px(32, y, 1, 10, "#c9a87c");
+          px(106, y, 1, 10, "#c9a87c");
+          px(70, y + 10, 1, 10, "#c9a87c");
+          px(148, y + 10, 1, 10, "#c9a87c");
+        }
+
+        // Janela com cortinas (esquerda)
+        drawWindow(18, 12, period, timeSec);
+
+        // Lâmpada de pé acolhedora (entre a janela e a poltrona)
+        drawFloorLamp(50, 44, period === "night", timeSec);
+
+        // Tapete tecido acolhedor no centro/direita
+        px(46, 101, 108, 22, "#9fc499");
+        px(48, 103, 104, 18, "#b7d5b2");
+        px(51, 106, 98, 12, "#e4efe0");
+        // Padrão subtil no tapete
+        for (let x = 56; x < 144; x += 8) {
+          px(x, 111, 4, 2, "#c6dec0");
+        }
+        for (let y = 102; y < 122; y += 3) {
+          px(44, y, 2, 1, "#f5ecd7");
+          px(154, y, 2, 1, "#f5ecd7");
+        }
+
+        // Planta em vaso (canto esquerdo)
+        drawPlant(4, 71, timeSec);
+
+        // Lareira de tijolo com fogo animado (direita, ao lado da poltrona)
+        drawFireplace(122, 46, timeSec);
+
+        // Costas da poltrona (atrás do cãozinho)
+        drawArmchairBack(62, 60);
+      }
+
+      function drawWindow(wx, wy, period, timeSec) {
+        const ww = 30;
+        const wh = 34;
+
+        if (period === "morning") {
+          px(wx, wy, ww, wh, "#bfe3f7");
+          px(wx, wy + 22, ww, 12, "#d8effc");
+          px(wx + 20, wy + 4, 6, 6, "#fff1a8");
+          const cx = wx + 3 + Math.floor((timeSec * 1.1) % 12);
+          px(cx, wy + 11, 9, 3, "#ffffff");
+          px(cx + 2, wy + 9, 5, 2, "#ffffff");
+        } else if (period === "afternoon") {
+          px(wx, wy, ww, wh, "#f4a261");
+          px(wx, wy + 13, ww, 11, "#f6bd7a");
+          px(wx, wy + 24, ww, 10, "#fae0a8");
+          px(wx + 11, wy + 17, 8, 7, "#ffe28a");
+          const cx = wx + 3 + Math.floor((timeSec * 0.9) % 10);
+          px(cx, wy + 6, 9, 3, "#ffd6a5");
+        } else {
+          px(wx, wy, ww, wh, "#1c2747");
+          px(wx, wy + 20, ww, 14, "#24335c");
+          px(wx + 20, wy + 5, 5, 6, "#fff6c2");
+          px(wx + 22, wy + 6, 3, 4, "#1c2747");
+          const twinkle = Math.floor(timeSec * 2) % 2 === 0;
+          px(wx + 5, wy + 5, 1, 1, "#ffffff");
+          px(wx + 12, wy + 11, 1, 1, twinkle ? "#fff6c2" : "#7d8ec2");
+          px(wx + 7, wy + 19, 1, 1, twinkle ? "#7d8ec2" : "#ffffff");
+          px(wx + 16, wy + 7, 1, 1, "#ffffff");
+        }
+
+        // Moldura e peitoril
+        px(wx - 2, wy - 2, ww + 4, 2, "#8b6242");
+        px(wx - 3, wy + wh, ww + 6, 3, "#73533c");
+        px(wx - 2, wy, 2, wh, "#8b6242");
+        px(wx + ww, wy, 2, wh, "#8b6242");
+        px(wx + ww / 2 - 1, wy, 2, wh, "#8b6242");
+        px(wx, wy + wh / 2 - 1, ww, 2, "#8b6242");
+
+        // Cortinas pastel verde
+        px(wx - 2, wy, 5, wh - 1, "#9fc499");
+        px(wx - 2, wy, 2, wh - 1, "#7da877");
+        px(wx + ww - 3, wy, 5, wh - 1, "#9fc499");
+        px(wx + ww, wy, 2, wh - 1, "#7da877");
+
+        // Vasinho mini no peitoril
+        px(wx + 21, wy + wh - 4, 4, 4, "#c1744e");
+        px(wx + 22, wy + wh - 6, 2, 2, "#7da877");
+      }
+
+      function drawPlant(x, y, timeSec) {
+        const sway = Math.sin(timeSec * 1.8) > 0.6 ? 1 : 0;
+        px(x + 4 + sway, y, 4, 9, "#7da877");
+        px(x + 1 + sway, y + 3, 4, 7, "#9fc499");
+        px(x + 7 + sway, y + 2, 4, 7, "#9fc499");
+        px(x + 3, y + 8, 6, 4, "#679162");
+        px(x + 2, y + 12, 8, 2, "#d68c65");
+        px(x + 3, y + 14, 6, 7, "#c1744e");
+      }
+
+      function drawFloorLamp(x, y, isNight, timeSec) {
+        if (isNight) {
+          const pulse = Math.sin(timeSec * 3) * 0.03;
+          ctx.fillStyle = `rgba(255, 224, 130, ${0.2 + pulse})`;
+          ctx.fillRect(x - 4, y + 6, 20, 28);
+        }
+        px(x + 2, y, 8, 2, isNight ? "#fff1a8" : "#edd8a4");
+        px(x + 1, y + 2, 10, 5, isNight ? "#ffe28a" : "#e3c586");
+        px(x + 5, y + 7, 2, 39, "#73533c");
+        px(x + 3, y + 45, 6, 2, "#5c402c");
+      }
+
+      function drawFireplace(x, y, timeSec) {
+        // Chaminé
+        px(x + 5, 0, 38, y + 2, "#c47d63");
+        for (let ty = 4; ty < y; ty += 6) {
+          px(x + 5, ty, 38, 1, "#a8644c");
+          px(x + 16 + (ty % 12 === 4 ? 7 : 0), ty, 1, 6, "#a8644c");
+        }
+
+        // Cornija de madeira
+        px(x, y, 48, 4, "#73533c");
+        px(x + 1, y, 46, 1, "#8b6242");
+
+        // Decoração na cornija: vela, quadrinho e plantinha
+        px(x + 7, y - 5, 3, 5, "#fffaf0");
+        const candleFlicker = Math.floor(timeSec * 8) % 2;
+        px(x + 8, y - 7 - candleFlicker, 1, 2, "#fcbf49");
+
+        px(x + 18, y - 11, 12, 11, "#8b6242");
+        px(x + 20, y - 9, 8, 7, "#fffaf0");
+        px(x + 22, y - 7, 4, 3, "#9fc499");
+
+        px(x + 35, y - 5, 6, 5, "#c1744e");
+        px(x + 36, y - 8, 4, 3, "#7da877");
+
+        // Corpo da lareira
+        px(x + 2, y + 4, 44, 42, "#a8644c");
+        px(x + 3, y + 5, 42, 40, "#b87158");
+        for (let by = y + 10; by < y + 44; by += 6) {
+          px(x + 3, by, 42, 1, "#8f4f39");
+        }
+
+        // Abertura escura da lareira
+        px(x + 10, y + 17, 28, 28, "#2b1e1a");
+        px(x + 12, y + 15, 24, 2, "#2b1e1a");
+
+        // Lenha
+        px(x + 14, y + 39, 20, 4, "#5c3a28");
+        px(x + 16, y + 37, 16, 3, "#734932");
+
+        // Brilho quente no chão e lareira
+        const glowAlpha = 0.16 + Math.sin(timeSec * 7) * 0.03;
+        ctx.fillStyle = `rgba(247, 127, 0, ${glowAlpha})`;
+        ctx.fillRect(x - 6, y + 34, 58, 24);
+
+        // Chamas animadas
+        const f1 = Math.floor(timeSec * 9) % 3;
+        const f2 = Math.floor(timeSec * 11 + 1) % 3;
+
+        px(x + 15, y + 29 - f1, 18, 10 + f1, "#e63946");
+        px(x + 17, y + 24 - f2, 14, 7, "#e63946");
+        px(x + 20, y + 21 - f1, 8, 4, "#f77f00");
+
+        px(x + 17, y + 30 - f2, 14, 9 + f2, "#f77f00");
+        px(x + 19, y + 25 - f1, 10, 6, "#f77f00");
+
+        px(x + 19, y + 32 - f1, 10, 7, "#fcbf49");
+        px(x + 21, y + 29 - f2, 6, 4, "#ffe28a");
+
+        // Base de pedra
+        px(x, y + 45, 48, 4, "#8f7e72");
+        px(x, y + 45, 48, 1, "#b09f92");
+      }
+
+      function drawArmchairBack(ax, ay) {
+        // Pés de madeira
+        px(ax + 5, ay + 35, 3, 4, "#73533c");
+        px(ax + 32, ay + 35, 3, 4, "#73533c");
+
+        // Encosto fofo em verde sálvia
+        px(ax + 4, ay, 32, 26, "#7da877");
+        px(ax + 6, ay - 2, 28, 4, "#9fc499");
+        px(ax + 6, ay + 2, 28, 22, "#9fc499");
+        px(ax + 8, ay + 4, 24, 18, "#b7d5b2");
+
+        // Almofadinha decorativa ao canto
+        px(ax + 8, ay + 14, 7, 8, "#f2b880");
+        px(ax + 9, ay + 15, 5, 6, "#fce8d2");
+
+        // Base do assento
+        px(ax + 4, ay + 24, 32, 11, "#679162");
+        px(ax + 6, ay + 22, 28, 5, "#b7d5b2");
+      }
+
+      function drawArmchairFront(ax, ay) {
+        // Braços laterais da poltrona
+        px(ax, ay + 17, 7, 17, "#7da877");
+        px(ax + 1, ay + 16, 6, 3, "#9fc499");
+        px(ax + 33, ay + 17, 7, 17, "#7da877");
+        px(ax + 33, ay + 16, 6, 3, "#9fc499");
+
+        // Rebordo frontal da almofada
+        px(ax + 6, ay + 28, 28, 6, "#7da877");
+        px(ax + 6, ay + 27, 28, 2, "#9fc499");
+      }
+
+      function getCurrentPuppyKey() {
+        if (petAnim.mode === "sleep" || state.pet.isSleeping) return "sleep";
+        if (petAnim.mode === "play" || petAnim.mode === "celebrate" || petAnim.mode === "pet") return "happy";
+        if (petAnim.mode === "eat" || state.pet.hunger < 25 || state.pet.energy < 20) return "normal";
+        return "read";
+      }
+
+      function drawPuppy(timeSec) {
+        const key = getCurrentPuppyKey();
+        const img = PUPPY_IMAGES[key];
+        const breath = Math.sin(petAnim.breathPhase) * 0.45;
+        const baseY = petAnim.y + petAnim.jumpY + (key === "sleep" ? breath * 0.5 : breath);
+
+        if (img && img.complete && img.naturalWidth > 0) {
+          let targetH = 26;
+          let bottomY = baseY + 6;
+          if (key === "happy") {
+            targetH = 31;
+            bottomY = baseY + 6;
+          } else if (key === "read") {
+            targetH = 28;
+            bottomY = baseY + 7;
+          } else if (key === "sleep") {
+            targetH = 21;
+            bottomY = baseY + 7;
+          }
+          const targetW = targetH * (img.naturalWidth / img.naturalHeight);
+          const dx = petAnim.x - targetW / 2;
+          const dy = bottomY - targetH;
+
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, dx, dy, targetW, targetH);
+
+          // Biscoito dourado na frente quando está a comer
+          if (petAnim.mode === "eat") {
+            const chewOffset = Math.floor(timeSec * 9) % 2 === 0 ? 0 : -1;
+            const bx = Math.round(petAnim.x - 3);
+            const by = Math.round(bottomY - 5 + chewOffset);
+            px(bx, by, 6, 3, "#e09f5a");
+            px(bx - 1, by, 1, 1, "#e09f5a");
+            px(bx + 6, by, 1, 1, "#e09f5a");
+            px(bx + 1, by + 1, 4, 1, "#f4c07a");
+          }
+          return;
+        }
+
+        // Fallback caso alguma imagem ainda esteja a carregar
+        const ox = Math.round(petAnim.x - 11);
+        const oy = Math.round(petAnim.y + petAnim.jumpY - 12);
+        drawSprite(PUPPY_BASE, ox, oy);
+      }
+
+      function drawParticles() {
+        particles.forEach((p) => {
+          const x = Math.round(p.x);
+          const y = Math.round(p.y);
+
+          if (p.type === "heart") {
+            px(x + 1, y, 1, 1, "#e56b6f");
+            px(x + 3, y, 1, 1, "#e56b6f");
+            px(x, y + 1, 5, 2, "#e56b6f");
+            px(x + 1, y + 3, 3, 1, "#e56b6f");
+            px(x + 2, y + 4, 1, 1, "#e56b6f");
+          } else if (p.type === "confetti") {
+            px(x, y, 2, 2, p.color);
+          } else if (p.type === "ember") {
+            px(x, y, 1, 1, "#fcbf49");
+          } else if (p.type === "zzz") {
+            ctx.fillStyle = "#432f21";
+            ctx.fillRect(x, y, 4, 1);
+            ctx.fillRect(x + 2, y + 1, 1, 1);
+            ctx.fillRect(x + 1, y + 2, 1, 1);
+            ctx.fillRect(x, y + 3, 4, 1);
+          }
+        });
+      }
+
+      /* =========================================================
+         8. LOOP PRINCIPAL (ANIMAÇÃO + DECAIMENTO DE ESTADO)
+      ========================================================= */
+      let lastFrameTime = performance.now();
+      let statsAccum = 0;
+
+      function update(dt) {
+        petAnim.breathPhase += dt * 3.0;
+
+        petAnim.blinkTimer -= dt;
+        if (petAnim.blinkTimer <= 0) {
+          if (petAnim.isBlinking) {
+            petAnim.isBlinking = false;
+            petAnim.blinkTimer = 2.6 + Math.random() * 2.4;
+          } else {
+            petAnim.isBlinking = true;
+            petAnim.blinkTimer = 0.14;
+          }
+        }
+
+        if (petAnim.jumpY < 0 || petAnim.jumpVel < 0) {
+          petAnim.jumpY += petAnim.jumpVel * dt * 22;
+          petAnim.jumpVel += dt * 9;
+          if (petAnim.jumpY >= 0) {
+            petAnim.jumpY = 0;
+            petAnim.jumpVel = 0;
+            if (petAnim.mode === "celebrate" || petAnim.mode === "play") {
+              petAnim.jumpVel = -1.7;
+            }
+          }
+        }
+
+        if (petAnim.modeTimer > 0) {
+          petAnim.modeTimer -= dt;
+          if (petAnim.modeTimer <= 0) {
+            petAnim.mode = state.pet.isSleeping ? "sleep" : "idle";
+            updateStatsUI();
+          }
+        }
+
+        if (petAnim.mode === "sleep") {
+          petAnim.zzzTimer -= dt;
+          if (petAnim.zzzTimer <= 0) {
+            petAnim.zzzTimer = 0.9;
+            particles.push({
+              type: "zzz",
+              x: petAnim.x + 8,
+              y: petAnim.y - 14,
+              vx: 4,
+              vy: -12,
+              life: 1.6
+            });
+          }
+        }
+
+        petAnim.emberTimer -= dt;
+        if (petAnim.emberTimer <= 0) {
+          petAnim.emberTimer = 0.45 + Math.random() * 0.5;
+          particles.push({
+            type: "ember",
+            x: 138 + Math.random() * 14,
+            y: 78,
+            vx: (Math.random() - 0.5) * 6,
+            vy: -10 - Math.random() * 8,
+            life: 0.7 + Math.random() * 0.4
+          });
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.type === "confetti") {
+            p.vy += 65 * dt;
+          }
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+
+        statsAccum += dt;
+        if (statsAccum >= 3) {
+          const mins = statsAccum / 60;
+          statsAccum = 0;
+
+          if (state.pet.isSleeping) {
+            state.pet.energy = clamp(state.pet.energy + mins * 3.5, 0, 100);
+            state.pet.hunger = clamp(state.pet.hunger - mins * 0.15, 0, 100);
+          } else {
+            state.pet.hunger = clamp(state.pet.hunger - mins * 0.22, 0, 100);
+            state.pet.happiness = clamp(state.pet.happiness - mins * 0.18, 0, 100);
+            state.pet.energy = clamp(state.pet.energy - mins * 0.15, 0, 100);
+          }
+          saveState();
+          updateStatsUI();
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        const timeSec = now / 1000;
+
+        update(dt);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+        drawRoom(timeSec);
+        drawPuppy(timeSec);
+        drawArmchairFront(62, 60);
+        drawParticles();
+        ctx.restore();
+
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         9. INICIALIZAÇÃO
+      ========================================================= */
+      updateSoundUI();
+      updateClockAndQuote();
+      updateStatsUI();
+      renderTasks();
+      saveState();
+
+      setInterval(updateClockAndQuote, 15000);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
