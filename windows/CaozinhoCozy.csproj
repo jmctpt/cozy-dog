@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>CaozinhoCozy</AssemblyName>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\index.html" Link="www\index.html" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\puppy-normal.png" Link="www\puppy-normal.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\puppy-happy.png" Link="www\puppy-happy.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\puppy-read.png" Link="www\puppy-read.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\puppy-sleep.png" Link="www\puppy-sleep.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
